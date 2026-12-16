@@ -1,0 +1,46 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Your Orders | Elora{% endblock %}
+{% block content %}
+<section class="page-wrap">
+    <div class="page-heading"><p class="eyebrow">GOOD THINGS, ON THEIR WAY</p><h1>Your orders</h1><p>Track your orders and manage delivery options here.</p></div>
+    <div class="order-list">
+        {% for order in orders %}
+            <article class="order-card">
+                <div class="order-top">
+                    <div><span class="eyebrow">ORDER #{{ order.pk }}</span><h2>{{ order.get_status_display }}</h2><p>Placed {{ order.created_at|date:"M j, Y" }}</p></div>
+                    <strong class="order-total">₹{{ order.total|floatformat:2 }}</strong>
+                </div>
+                <div class="order-products">
+                    {% for item in order.items.all %}
+                        <div class="order-product">
+                            {% if item.product and item.product.image_path %}<img class="mini-product-image" src="{% static item.product.image_path %}" alt="" loading="lazy">{% else %}<span class="mini-product-placeholder" aria-hidden="true"></span>{% endif %}
+                            <strong>{{ item.product_name }}</strong><small>Qty {{ item.quantity }}</small><b>₹{{ item.unit_price|floatformat:2 }}</b>
+                        </div>
+                    {% endfor %}
+                </div>
+                <p class="order-address"><strong>Delivering to</strong><br>{{ order.shipping_address }}</p>
+                {% if order.request_type %}
+                    <p class="request-status">{{ order.get_request_type_display }}{% if order.request_note %} · {{ order.request_note }}{% endif %}</p>
+                {% endif %}
+                <div class="order-actions">
+                    {% if order.status == "placed" %}
+                        <form method="post" action="{% url 'store:order_cancel' order.pk %}" onsubmit="return confirm('Cancel this order?');">
+                            {% csrf_token %}<button class="button button-soft-danger" type="submit">Cancel order</button>
+                        </form>
+                    {% elif order.status == "delivered" and not order.request_type %}
+                        <form method="post" action="{% url 'store:order_request' order.pk 'return' %}" class="request-form">
+                            {% csrf_token %}<input name="note" maxlength="240" placeholder="Reason (optional)" aria-label="Return reason"><button class="button button-outline" type="submit">Request return</button>
+                        </form>
+                        <form method="post" action="{% url 'store:order_request' order.pk 'exchange' %}" class="request-form">
+                            {% csrf_token %}<input name="note" maxlength="240" placeholder="Reason (optional)" aria-label="Exchange reason"><button class="button button-outline" type="submit">Request exchange</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state"><span class="empty-icon">✿</span><h2>No orders just yet</h2><p>Your next favourite is waiting to be found.</p><a class="button button-dark" href="{% url 'store:home' %}">Start exploring</a></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

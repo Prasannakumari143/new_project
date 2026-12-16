@@ -1,0 +1,12 @@
+{% extends "store/base.html" %}
+{% block title %}Remove Account | Elora{% endblock %}
+{% block content %}
+<section class="page-wrap narrow-wrap auth-wrap">
+    <div class="page-heading"><p class="eyebrow">ACCOUNT SETTINGS</p><h1>Remove your account?</h1><p>This permanently removes your profile, saved addresses, wishlist, and order history. This can’t be undone.</p></div>
+    <form method="post" class="form-card stacked-form danger-card">
+        {% csrf_token %}
+        <div class="field"><label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>{{ form.password }}{% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+        <div class="form-actions"><button class="button button-danger" type="submit">Permanently remove account</button><a class="button button-quiet" href="{% url 'store:account' %}">Keep my account</a></div>
+    </form>
+</section>
+{% endblock %}

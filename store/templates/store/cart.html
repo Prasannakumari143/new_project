@@ -1,0 +1,44 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Your Bag | Elora{% endblock %}
+{% block content %}
+<section class="page-wrap">
+    <div class="page-heading"><p class="eyebrow">YOUR GOOD THINGS</p><h1>Your bag <span class="heading-count">{{ cart_count }}</span></h1><p>Take one last look before your finds head your way.</p></div>
+    {% if lines %}
+        <div class="checkout-layout">
+            <div class="cart-items">
+                {% for line in lines %}
+                    <article class="cart-item">
+                        <div class="cart-item-art"><img src="{% static line.product.image_path %}" alt="{{ line.product.name }}" loading="lazy"></div>
+                        <div class="cart-item-info">
+                            <span class="product-category">{{ line.product.category.name }}</span>
+                            <h2>{{ line.product.name }}</h2>
+                            <p>₹{{ line.product.price|floatformat:2 }} each</p>
+                            <form method="post" action="{% url 'store:cart_update' line.product.pk %}" class="quantity-form">
+                                {% csrf_token %}
+                                <label for="quantity-{{ line.product.pk }}">Quantity</label>
+                                <input id="quantity-{{ line.product.pk }}" type="number" name="quantity" min="1" max="{{ line.product.stock }}" value="{{ line.quantity }}">
+                                <button class="text-link" type="submit">Update</button>
+                            </form>
+                            <form method="post" action="{% url 'store:cart_remove' line.product.pk %}" class="remove-form">
+                                {% csrf_token %}<button class="text-link text-danger" type="submit">Remove item</button>
+                            </form>
+                        </div>
+                        <strong class="cart-line-price">₹{{ line.line_total|floatformat:2 }}</strong>
+                    </article>
+                {% endfor %}
+            </div>
+            <aside class="summary-card">
+                <p class="eyebrow">A QUICK SUMMARY</p><h2>Order total</h2>
+                <div class="summary-row"><span>Subtotal</span><strong>₹{{ total|floatformat:2 }}</strong></div>
+                <div class="summary-row"><span>Delivery</span><strong class="free-label">On us</strong></div>
+                <div class="summary-total"><span>Total</span><strong>₹{{ total|floatformat:2 }}</strong></div>
+                <a class="button button-dark button-wide" href="{% url 'store:checkout' %}">Continue to checkout <span aria-hidden="true">→</span></a>
+                <a class="continue-link" href="{% url 'store:home' %}">← Keep browsing</a>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty-state"><span class="empty-icon">♡</span><h2>Your bag is taking a breather</h2><p>When you find something you love, add it here.</p><a class="button button-dark" href="{% url 'store:home' %}">Discover the shop</a></div>
+    {% endif %}
+</section>
+{% endblock %}

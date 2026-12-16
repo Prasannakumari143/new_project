@@ -1,0 +1,84 @@
+{% extends "store/base.html" %}
+{% load static %}
+{% block title %}Elora | Everyday essentials{% endblock %}
+{% block content %}
+<section class="shop-hero">
+    <div class="hero-copy">
+        <p class="eyebrow">MADE FOR YOUR EVERYDAY</p>
+        <h1>Useful things.<br><span>Lovely living.</span></h1>
+        <p>Thoughtful essentials for your home, your routines, and wherever the day takes you.</p>
+        <a class="button button-dark" href="#collections">Explore collections <span aria-hidden="true">↘</span></a>
+    </div>
+    <div class="hero-photo">
+        <img src="{% static 'store/images/home-lifestyle.jpg' %}" alt="A calm, sunlit living room with everyday home essentials">
+    </div>
+    <span class="hero-caption">ELORA · EVERYDAY, ELEVATED</span>
+</section>
+
+<section class="collection-strip" id="collections" aria-labelledby="collections-title">
+    <div class="section-top">
+        <div><p class="eyebrow">A LITTLE SOMETHING FOR EVERYONE</p><h2 id="collections-title">Shop the collections</h2></div>
+        <a class="text-link" href="{% url 'store:home' %}">View all <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="category-list">
+        {% for category in categories %}
+            <a class="category-chip category-chip-{{ forloop.counter0|add:'1' }}" href="{% url 'store:home' %}?category={{ category.slug }}">
+                <span class="category-chip-mark" aria-hidden="true">{% cycle "✿" "◈" "☼" "❋" "✦" %}</span>{{ category.name }}
+            </a>
+        {% empty %}
+            <p class="muted">Collections are being refreshed. Please check back soon.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="products-section" aria-labelledby="products-title">
+    <div class="section-top">
+        <div>
+            <p class="eyebrow">{% if query %}SEARCH RESULTS{% elif selected_category %}SHOPPING {{ selected_category.name|upper }}{% else %}FRESHLY PICKED FOR YOU{% endif %}</p>
+            <h2 id="products-title">
+                {% if query %}Results for “{{ query }}”{% elif selected_category %}{{ selected_category.name }}{% else %}The good stuff{% endif %}
+            </h2>
+        </div>
+        {% if query or selected_category %}<a class="text-link" href="{% url 'store:home' %}">Clear filters <span aria-hidden="true">×</span></a>{% endif %}
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <article class="product-card" style="--card-index: {{ forloop.counter0 }}">
+                <div class="product-visual">
+                    <span class="product-category">{{ product.category.name }}</span>
+                    <img class="product-image" src="{% static product.image_path %}" alt="{{ product.name }}" loading="lazy">
+                    {% if user.is_authenticated %}
+                        <form class="wish-form" method="post" action="{% url 'store:wishlist_toggle' product.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="wish-button{% if product.pk in wishlist_ids %} is-saved{% endif %}" aria-label="{% if product.pk in wishlist_ids %}Remove {{ product.name }} from wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}">
+                                {% if product.pk in wishlist_ids %}♥{% else %}♡{% endif %}
+                            </button>
+                        </form>
+                    {% else %}
+                        <a class="wish-button" href="{% url 'store:login' %}?next={% url 'store:wishlist' %}" aria-label="Sign in to save {{ product.name }}">♡</a>
+                    {% endif %}
+                </div>
+                <div class="product-details">
+                    <div class="product-title-row"><h3>{{ product.name }}</h3><span class="product-price">₹{{ product.price|floatformat:2 }}</span></div>
+                    <p>{{ product.description|truncatechars:82 }}</p>
+                    <form method="post" action="{% url 'store:cart_add' product.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="button button-outline add-to-bag" type="submit"><span aria-hidden="true">＋</span> Add to bag</button>
+                    </form>
+                    {% if product.stock < 5 %}<span class="stock-note">Only {{ product.stock }} left</span>{% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-products">
+                <span aria-hidden="true">⌕</span>
+                <h3>{% if query %}No matches just yet{% else %}Nothing in this collection yet{% endif %}</h3>
+                <p>{% if query %}Try a different search, or browse all of our collections.{% else %}Explore the other collections to find something lovely.{% endif %}</p>
+                <a class="button button-dark" href="{% url 'store:home' %}">Browse all products</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

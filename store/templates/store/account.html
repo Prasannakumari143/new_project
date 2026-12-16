@@ -1,0 +1,37 @@
+{% extends "store/base.html" %}
+{% block title %}Your Account | Elora{% endblock %}
+{% block content %}
+<section class="page-wrap">
+    <div class="page-heading"><p class="eyebrow">YOUR LITTLE CORNER</p><h1>Your account</h1><p>Keep your details and delivery addresses up to date.</p></div>
+    <div class="account-grid">
+        <section class="form-card">
+            <div class="section-top compact-top"><div><p class="eyebrow">PROFILE</p><h2>Account details</h2></div><span class="account-avatar">{{ user.username|first|upper }}</span></div>
+            <form method="post" class="stacked-form">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+                {% endfor %}
+                <button class="button button-dark" type="submit">Save changes</button>
+            </form>
+            <div class="account-links"><a href="{% url 'store:orders' %}">View your orders →</a><a href="{% url 'store:wishlist' %}">View your wishlist →</a></div>
+        </section>
+        <section class="form-card address-card">
+            <div class="section-top compact-top"><div><p class="eyebrow">DELIVERY</p><h2>Your addresses</h2></div><a class="button button-outline" href="{% url 'store:address_add' %}">＋ Add address</a></div>
+            <div class="address-list">
+                {% for address in addresses %}
+                    <article class="address-item">
+                        <div><span class="address-label">{{ address.label }}</span><h3>{{ address.full_name }}</h3><p>{{ address.street }}<br>{{ address.city }}, {{ address.state }} {{ address.postal_code }}<br>{{ address.phone }}</p></div>
+                        <div class="address-actions"><a class="text-link" href="{% url 'store:address_edit' address.pk %}">Edit</a><form method="post" action="{% url 'store:address_delete' address.pk %}" onsubmit="return confirm('Remove this address?');">{% csrf_token %}<button class="text-link text-danger" type="submit">Remove</button></form></div>
+                    </article>
+                {% empty %}
+                    <p class="muted">No delivery addresses saved yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="account-bottom-actions">
+        <form method="post" action="{% url 'store:logout' %}">{% csrf_token %}<button class="button button-outline" type="submit">Sign out</button></form>
+        <a class="text-link text-danger" href="{% url 'store:account_delete' %}">Remove account</a>
+    </div>
+</section>
+{% endblock %}
